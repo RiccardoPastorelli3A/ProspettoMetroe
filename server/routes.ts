@@ -19,7 +19,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const prospetto = await storage.createProspetto(validatedData);
       res.status(201).json(prospetto);
     } catch (error) {
-      res.status(400).json({ message: "Invalid data" });
+      if (error instanceof Error && error.name === "ZodError") {
+        res.status(400).json({ message: "Invalid data" });
+      } else {
+        res.status(500).json({ message: "Failed to create prospetto" });
+      }
     }
   });
 

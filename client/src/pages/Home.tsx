@@ -23,10 +23,7 @@ export default function Home() {
 
   const saveMutation = useMutation({
     mutationFn: async (prospetto: InsertProspetto) => {
-      return await apiRequest("/api/prospetti", {
-        method: "POST",
-        body: JSON.stringify(prospetto),
-      });
+      return await apiRequest("POST", "/api/prospetti", prospetto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/prospetti"] });
