@@ -1,13 +1,27 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertProspettoSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  app.get("/api/prospetti", async (req, res) => {
+    try {
+      const prospetti = await storage.getAllProspetti();
+      res.json(prospetti);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch prospetti" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post("/api/prospetti", async (req, res) => {
+    try {
+      const validatedData = insertProspettoSchema.parse(req.body);
+      const prospetto = await storage.createProspetto(validatedData);
+      res.status(201).json(prospetto);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid data" });
+    }
+  });
 
   const httpServer = createServer(app);
 
